@@ -16,6 +16,8 @@ RStudio Launcher Plugin Software Development Kit 1.1.5
 
 * Newlines in log message properties are replaced, so a property value cannot forge extra log lines.
 
+* The SDK, sample plugins, and smoke test tool are now built with hardening flags by default: position-independent executables (PIE), `-fstack-protector-strong`, full RELRO with immediate binding (`-Wl,-z,relro,-z,now`), and `-D_FORTIFY_SOURCE=2` in release builds. Plugins built with the SDK's CMake project inherit these flags.
+
 
 RStudio Launcher Plugin Software Development Kit 1.1.4
 --------------------------------------------------------------------------------------------
