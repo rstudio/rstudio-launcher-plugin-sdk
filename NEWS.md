@@ -10,6 +10,8 @@ RStudio Launcher Plugin Software Development Kit 1.1.5
 
 * The base64 and AES helpers in `system/Crypto.hpp` validate their inputs: a key or initialization vector that is too short and empty data to decrypt return an error, empty base64 input is handled, and the base64 encoding buffer is sized for padded output.
 
+* `FilePath::openForRead`, `openForWrite` and `testWritePermissions` hold the file stream in a `std::unique_ptr`, which removes a possible double delete if an error was raised while handling a failed open.
+
 * The documentation tooling installers use distribution packages: `dependencies/install-doxygen.sh` installs Doxygen from the distribution instead of building it from source, and `dependencies/install-bookdown.sh` installs Pandoc and R from the distribution, and bookdown from the distribution on apt-based systems when it installs R (otherwise from CRAN). The packaging image is based on Ubuntu 24.04 (Noble).
 
 * Newlines in log message properties are replaced, so a property value cannot forge extra log lines.

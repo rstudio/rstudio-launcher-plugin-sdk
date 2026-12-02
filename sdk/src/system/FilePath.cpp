@@ -1281,26 +1281,22 @@ Error FilePath::moveIndirect(const FilePath& in_targetPath, bool overwrite) cons
 
 Error FilePath::openForRead(std::shared_ptr<std::istream>& out_stream) const
 {
-   std::istream* pResult = nullptr;
+   std::unique_ptr<std::istream> pResult;
    try
    {
-      pResult = new std::ifstream(getAbsolutePath().c_str(), std::ios_base::in | std::ios_base::binary);
+      pResult.reset(new std::ifstream(getAbsolutePath().c_str(), std::ios_base::in | std::ios_base::binary));
 
       // In case we were able to make the stream but it failed to open
       if (!(*pResult))
       {
-         delete pResult;
-
          Error error = systemError(boost::system::errc::no_such_file_or_directory, ERROR_LOCATION);
          error.addProperty("path", getAbsolutePath());
          return error;
       }
-      out_stream.reset(pResult);
+      out_stream.reset(pResult.release());
    }
    catch(const std::exception& e)
    {
-      delete pResult;
-
       Error error = systemError(boost::system::errc::io_error,
                                 ERROR_LOCATION);
       error.addProperty("what", e.what());
@@ -1313,7 +1309,7 @@ Error FilePath::openForRead(std::shared_ptr<std::istream>& out_stream) const
 
 Error FilePath::openForWrite(std::shared_ptr<std::ostream>& out_stream, bool in_truncate) const
 {
-   std::ostream* pResult = nullptr;
+   std::unique_ptr<std::ostream> pResult;
    try
    {
       using std::ios_base;
@@ -1322,22 +1318,19 @@ Error FilePath::openForWrite(std::shared_ptr<std::ostream>& out_stream, bool in_
          flags |= ios_base::trunc;
       else
          flags |= ios_base::app;
-      pResult = new std::ofstream(getAbsolutePath().c_str(), flags);
+      pResult.reset(new std::ofstream(getAbsolutePath().c_str(), flags));
 
       if (!(*pResult))
       {
-         delete pResult;
-
          Error error = systemError(boost::system::errc::no_such_file_or_directory, ERROR_LOCATION);
          error.addProperty("path", getAbsolutePath());
          return error;
       }
 
-      out_stream.reset(pResult);
+      out_stream.reset(pResult.release());
    }
    catch(const std::exception& e)
    {
-      delete pResult;
       Error error = systemError(boost::system::errc::io_error,
                                 ERROR_LOCATION);
       error.addProperty("what", e.what());
@@ -1425,17 +1418,14 @@ Error FilePath::testWritePermissions() const
       return error;
    }
 
-   std::ostream* pStream = nullptr;
    try
    {
       using std::ios_base;
       ios_base::openmode flags = ios_base::in | ios_base::out | ios_base::binary;
-      pStream = new std::ofstream(getAbsolutePath().c_str(), flags);
+      std::unique_ptr<std::ostream> pStream(new std::ofstream(getAbsolutePath().c_str(), flags));
 
       if (!(*pStream))
       {
-         delete pStream;
-
          Error error = systemError(boost::system::errc::no_such_file_or_directory, ERROR_LOCATION);
          error.addProperty("path", getAbsolutePath());
          return error;
@@ -1443,8 +1433,6 @@ Error FilePath::testWritePermissions() const
    }
    catch(const std::exception& e)
    {
-      delete pStream;
-
       Error error = systemError(boost::system::errc::io_error,
                                 ERROR_LOCATION);
       error.addProperty("what", e.what());
@@ -1452,7 +1440,6 @@ Error FilePath::testWritePermissions() const
       return error;
    }
 
-   delete pStream;
    return Success();
 }
 
