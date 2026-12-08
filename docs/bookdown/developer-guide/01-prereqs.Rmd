@@ -14,7 +14,7 @@ The SDK requires the following tools and libraries:
 
   Name     Minimum Version          Reference
 --------  -----------------  -----------------------
-gcc/g++   4.8                https://gcc.gnu.org/
+gcc/g++   7.5                https://gcc.gnu.org/
 cmake     3.15.5             https://cmake.org/
 Boost     1.91.0             https://www.boost.org/
 

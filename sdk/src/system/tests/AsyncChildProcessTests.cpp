@@ -91,6 +91,7 @@ TEST_CASE("Create Async Processes")
    static const std::string stdOutExpected = "multiple\nlines\nof\noutput\nwith a slash \\";
    static const std::string stdErrExpected = "/bin/sh: 1: fakecmd: not found\n";
    static const std::string stdErrAltExpected = "/bin/sh: fakecmd: command not found\n";
+   static const std::string stdErrLineAltExpected = "/bin/sh: line 1: fakecmd: command not found\n";
 
 
    const auto failOnError = [](const Error& in_error) { FAIL(in_error.getSummary()); };
@@ -238,7 +239,9 @@ TEST_CASE("Create Async Processes")
       CHECK(cb.StdErr == "");
 
       std::string expected = stdOutExpected;
-      if (cb.StdOut.find("command") != std::string::npos)
+      if (cb.StdOut.find("line 1: fakecmd") != std::string::npos)
+         expected.append(stdErrLineAltExpected);
+      else if (cb.StdOut.find("command") != std::string::npos)
          expected.append(stdErrAltExpected);
       else
          expected.append(stdErrExpected);
