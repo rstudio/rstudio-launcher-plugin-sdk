@@ -187,12 +187,7 @@ TEST_CASE("Create Async Processes")
       CHECK(cb1.ExitCode == 2);
 
       // 2. No redirection, missing user
-      CHECK((!cb2.StdErr.empty() && (cb2.StdErr.substr(21) ==
-            "[rsandbox] ERROR Required option username not specified; LOGGED FROM: bool"
-            " rstudio::core::program_options::{anonymous}::validateOptionsProvided(const"
-            " rstudio_boost::program_options::variables_map&, const"
-            " rstudio_boost::program_options::options_description&, const string&)"
-            " src/cpp/core/ProgramOptions.cpp:46\n")));
+      CHECK(cb2.StdErr.find("[rsandbox] ERROR Required option username not specified") != std::string::npos);
       CHECK(cb2.StdOut == "");
       CHECK(cb2.ExitCode == 1);
 

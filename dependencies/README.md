@@ -36,5 +36,7 @@ not needed unless you wish to regenerate the Doxygen documentation.
 This script installs the `rsandbox` executable from the RStudio Workbench session components. It is
 required by the RStudio Launcher Plugin SDK to run child processes. Usage: 
 `./install-rsandbox.sh <platform>`. Valid platforms are:
-* `centos8`
-* `debian9`
+* `jammy`
+* `noble`
+* `rhel8` (amd64 only)
+* `rhel9`
