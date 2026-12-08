@@ -59,6 +59,18 @@ target_link_libraries(rlps-async-timer-tests
    ${RLPS_BOOST_LIBS}
 )
 
+# Crypto Tests
+add_executable(rlps-crypto-tests
+   ${RLPS_SYSTEM_TEST_MAIN}
+   CryptoTests.cpp
+   ${RLPS_HEADER_FILES}
+)
+
+target_link_libraries(rlps-crypto-tests
+   rstudio-launcher-plugin-sdk-lib
+   ${RLPS_BOOST_LIBS}
+)
+
 # DateTime Tests
 add_executable(rlps-date-tests
    ${RLPS_SYSTEM_TEST_MAIN}

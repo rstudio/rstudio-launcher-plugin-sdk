@@ -29,6 +29,8 @@
 
 #include <system/Crypto.hpp>
 
+#include <cerrno>
+
 #include <Noncopyable.hpp>
 
 #include <openssl/bio.h>
@@ -100,6 +102,52 @@ Error getLastCryptoError(const ErrorLocation& in_location)
       in_location);
 }
 
+// OpenSSL reads a full key and a full IV from the buffers it is given, whatever their real size, so both sizes have
+// to be checked before a buffer is handed over. An empty IV is passed to OpenSSL as a null pointer.
+Error validateKeyAndIv(
+   const std::vector<unsigned char>& in_key,
+   const std::vector<unsigned char>& in_iv,
+   const ErrorLocation& in_location)
+{
+   if (in_key.size() < static_cast<size_t>(EVP_CIPHER_key_length(EVP_aes_128_cbc())))
+      return systemError(EINVAL, "The encryption key is too short.", in_location);
+
+   if (!in_iv.empty() && (in_iv.size() < static_cast<size_t>(EVP_CIPHER_iv_length(EVP_aes_128_cbc()))))
+      return systemError(EINVAL, "The initialization vector is too short.", in_location);
+
+   return Success();
+}
+
+Error initCipher(
+   const std::vector<unsigned char>& in_key,
+   const std::vector<unsigned char>& in_iv,
+   int in_mode,
+   EVP_CIPHER_CTX*& out_ctx)
+{
+   Error error = validateKeyAndIv(in_key, in_iv, ERROR_LOCATION);
+   if (error)
+      return error;
+
+   out_ctx = EVP_CIPHER_CTX_new();
+   if (out_ctx == nullptr)
+      return getLastCryptoError(ERROR_LOCATION);
+
+   if (!EVP_CipherInit_ex(
+         out_ctx,
+         EVP_aes_128_cbc(),
+         nullptr,
+         in_key.data(),
+         in_iv.empty() ? nullptr : in_iv.data(),
+         in_mode))
+   {
+      EVP_CIPHER_CTX_free(out_ctx);
+      out_ctx = nullptr;
+      return getLastCryptoError(ERROR_LOCATION);
+   }
+
+   return Success();
+}
+
 } // anonymous namespace
 
 Error aesDecrypt(
@@ -108,13 +156,18 @@ Error aesDecrypt(
    const std::vector<unsigned char>& in_iv,
    std::vector<unsigned char>& out_decrypted)
 {
+   // Padded ciphertext is never empty.
+   if (in_data.empty())
+      return systemError(EINVAL, "There is no data to decrypt.", ERROR_LOCATION);
+
+   EVP_CIPHER_CTX *ctx = nullptr;
+   Error error = initCipher(in_key, in_iv, s_decrypt, ctx);
+   if (error)
+      return error;
+
    out_decrypted.resize(in_data.size());
    int outLen = 0;
    int bytesDecrypted = 0;
-
-   EVP_CIPHER_CTX *ctx;
-   ctx = EVP_CIPHER_CTX_new();
-   EVP_CipherInit_ex(ctx, EVP_aes_128_cbc(), nullptr, &in_key[0], &in_iv[0], s_decrypt);
 
    // perform the decryption
    if(!EVP_CipherUpdate(ctx, &out_decrypted[0], &outLen, &in_data[0], static_cast<int>(in_data.size())))
@@ -159,12 +212,13 @@ Error aesEncrypt(
    int outlen = 0;
    int bytesEncrypted = 0;
 
-   EVP_CIPHER_CTX *ctx;
-   ctx = EVP_CIPHER_CTX_new();
-   EVP_CipherInit_ex(ctx, EVP_aes_128_cbc(), nullptr, &key[0], iv.empty() ? nullptr : &iv[0], s_encrypt);
+   EVP_CIPHER_CTX *ctx = nullptr;
+   Error error = initCipher(key, iv, s_encrypt, ctx);
+   if (error)
+      return error;
 
    // perform the encryption
-   if(!EVP_CipherUpdate(ctx, &out_encrypted[0], &outlen, &data[0], static_cast<int>(data.size())))
+   if(!EVP_CipherUpdate(ctx, &out_encrypted[0], &outlen, data.data(), static_cast<int>(data.size())))
    {
       EVP_CIPHER_CTX_free(ctx);
       return getLastCryptoError(ERROR_LOCATION);
@@ -189,11 +243,18 @@ Error aesEncrypt(
 
 Error base64Encode(const std::vector<unsigned char>& in_data, std::string& out_encoded)
 {
-   return base64Encode(&in_data[0], static_cast<int>(in_data.size()), out_encoded);
+   return base64Encode(in_data.data(), static_cast<int>(in_data.size()), out_encoded);
 }
 
 Error base64Encode(const unsigned char* in_data, int in_length, std::string& out_encoded)
 {
+   // There is nothing to encode, and the buffers below must not be empty.
+   if (in_length == 0)
+   {
+      out_encoded.clear();
+      return Success();
+   }
+
    // allocate BIO
    BIO* pB64 = ::BIO_new(BIO_f_base64());
    if (pB64 == nullptr)
@@ -229,7 +290,8 @@ Error base64Encode(const unsigned char* in_data, int in_length, std::string& out
       return getLastCryptoError(ERROR_LOCATION);
 
    // read the memory stream
-   std::vector<char> buffer(in_length * 2); // plenty more than len * 1.37 + padding
+   // every 3 bytes of input, rounded up, become 4 characters of padded output
+   std::vector<char> buffer(4 * ((static_cast<size_t>(in_length) + 2) / 3));
    int bytesRead = ::BIO_read(pMem, &buffer[0], static_cast<int>(buffer.capacity()));
    if (bytesRead < 0 && ::ERR_get_error() != 0)
       return getLastCryptoError(ERROR_LOCATION);
@@ -244,6 +306,13 @@ Error base64Encode(const unsigned char* in_data, int in_length, std::string& out
 
 Error base64Decode(const std::string& in_data, std::vector<unsigned char>& out_decoded)
 {
+   // There is nothing to decode, and the buffers below must not be empty.
+   if (in_data.empty())
+   {
+      out_decoded.clear();
+      return Success();
+   }
+
    // allocate b64 BIO
    BIO* pB64 = ::BIO_new(BIO_f_base64());
    if (pB64 == nullptr)
