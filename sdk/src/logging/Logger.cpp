@@ -231,7 +231,12 @@ std::string logMessagePropertiesToString(const LogMessageProperties& in_properti
       }
    }
 
-   return "[" + boost::join(properties, ", ") + "]";
+   std::string propStr = "[" + boost::join(properties, ", ") + "]";
+
+   // A log entry is a single line, so property values must not introduce newlines.
+   boost::algorithm::replace_all(propStr, "\n", "|||");
+
+   return propStr;
 }
 
 std::string formatLogMessage(

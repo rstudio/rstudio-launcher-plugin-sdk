@@ -12,6 +12,8 @@ RStudio Launcher Plugin Software Development Kit 1.1.5
 
 * The documentation tooling installers use distribution packages: `dependencies/install-doxygen.sh` installs Doxygen from the distribution instead of building it from source, and `dependencies/install-bookdown.sh` installs Pandoc and R from the distribution, and bookdown from the distribution on apt-based systems when it installs R (otherwise from CRAN). The packaging image is based on Ubuntu 24.04 (Noble).
 
+* Newlines in log message properties are replaced, so a property value cannot forge extra log lines.
+
 
 RStudio Launcher Plugin Software Development Kit 1.1.4
 --------------------------------------------------------------------------------------------

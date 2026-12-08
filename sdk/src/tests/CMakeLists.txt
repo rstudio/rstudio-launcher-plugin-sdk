@@ -29,3 +29,11 @@ add_executable(rlps-optional-tests TestMain.cpp
 target_link_libraries(rlps-optional-tests
    rstudio-launcher-plugin-sdk-lib
    ${RLPS_BOOST_LIBS})
+
+# Logger Tests
+add_executable(rlps-logger-tests TestMain.cpp
+   LoggerTests.cpp)
+
+target_link_libraries(rlps-logger-tests
+   rstudio-launcher-plugin-sdk-lib
+   ${RLPS_BOOST_LIBS})
