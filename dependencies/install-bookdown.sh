@@ -45,53 +45,29 @@ fi
 if [[ $INSTALL_R -eq 1 ]]; then
   if [[ $(haveCommand "yum") -eq 1 ]]; then
     sudo yum update -y
-    sudo yum install -y epel-release wget
+    sudo yum install -y epel-release
     sudo yum install -y R
   else
-    sudo apt-get -y  install apt-transport-https software-properties-common
-    sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys E298A3A825C0D65DFD57CBB651716619E084DAB9
-    sudo add-apt-repository -y 'deb https://cloud.r-project.org/bin/linux/ubuntu focal-cran40/'
     sudo apt update
-    sudo apt-get -y install \
-      libcurl4-openssl-dev \
-      libssl-dev \
-      libxml2-dev \
-      r-base \
-      wget
+    sudo apt-get -y install r-base r-cran-bookdown
   fi
 fi
 
 # Install Pandoc
-PANDOC_VER="2.7.3"
-PANDOC_INSTALL_DIR="/usr/lib/rstudio/bin/pandoc/"
-PANDOC_DIR="pandoc-${PANDOC_VER}"
-PANDOC_TAR="${PANDOC_DIR}-linux.tar.gz"
-PANDOC_URL="https://s3.amazonaws.com/rstudio-buildtools/pandoc/${PANDOC_VER}/${PANDOC_TAR}"
-
-if ! [ -d "${PANDOC_INSTALL_DIR}" ]; then
-
-  mkdir -p "${PANDOC_INSTALL_DIR}"
-
-  DOWNLOAD_DIR="$(makeTmpDir "rlps-pandoc")"
-  pushd "$DOWNLOAD_DIR"
-
-  wget "${PANDOC_URL}"
-  tar -xzf "${PANDOC_TAR}"
-  pushd "${PANDOC_DIR}/bin"
-
-  chmod 755 pandoc*
-  cp pandoc* "${PANDOC_INSTALL_DIR}"
-
-  popd
-  popd
-
-  rm -rf temp
+if [[ $(haveCommand "pandoc") -eq 0 ]]; then
+  if [[ $(haveCommand "yum") -eq 1 ]]; then
+    sudo yum install -y epel-release
+    sudo yum install -y pandoc
+  else
+    sudo apt update
+    sudo apt-get -y install pandoc
+  fi
 fi
 
 # Install R libraries
 R -s --vanilla <<EOF
 if (!require("bookdown", quietly = TRUE)) {
-  options(repos = c(CRAN = "https://packagemanager.posit.co/all/__linux__/focal/latest"))
+  options(repos = c(CRAN = "https://cloud.r-project.org"))
   install.packages("bookdown", dependencies = TRUE)
 
   if (!require("bookdown", quietly = TRUE)) {

@@ -28,7 +28,7 @@ accompanying RStudio Launcher Plugins, such as cmake, gcc, and g++.
 
 ## install-doxygen.sh
 
-This script installs Doxygen, TexLive, Python and other necessary dependencies of Doxygen. It is
+This script installs Doxygen, Make and TexLive from the distribution's packages. It is
 not needed unless you wish to regenerate the Doxygen documentation.
 
 ## install-rsandbox.sh
