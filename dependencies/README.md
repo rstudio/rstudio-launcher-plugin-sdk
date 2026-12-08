@@ -19,7 +19,7 @@ This script installs R, pandoc, and bookdown, which is required for generating t
 ## install-boost.sh
 
 This script installs boost, which is required to compile the RStudio Launcher Plugin SDK. The 
-current version that will be installed is Boost 1.70.0.
+current version that will be installed is Boost 1.91.0.
 
 ## install-build-tools.sh
 

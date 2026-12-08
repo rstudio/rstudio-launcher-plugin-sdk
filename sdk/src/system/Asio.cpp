@@ -28,6 +28,7 @@
 #include <thread>
 
 #include <boost/asio.hpp>
+#include <boost/asio/deadline_timer.hpp>
 
 #include <Error.hpp>
 #include <system/DateTime.hpp>
@@ -40,9 +41,9 @@ namespace system {
 
 namespace {
 
-boost::asio::io_service& getIoService()
+boost::asio::io_context& getIoService()
 {
-   static boost::asio::io_service ioService;
+   static boost::asio::io_context ioService;
    return ioService;
 }
 
@@ -68,12 +69,12 @@ struct AsioService::Impl
     */
    void startWorkerThread()
    {
-      boost::asio::io_service::work work(IoService);
+      boost::asio::executor_work_guard<boost::asio::io_context::executor_type> work(IoService.get_executor());
       IoService.run();
    }
 
    /** The underlying async IO service. */
-   boost::asio::io_service& IoService;
+   boost::asio::io_context& IoService;
 
    /** Whether the ASIO service is running */
    bool IsRunning;
