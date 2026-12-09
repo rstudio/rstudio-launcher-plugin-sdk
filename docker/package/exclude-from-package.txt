@@ -1,4 +1,5 @@
 Jenkinsfile
+AGENTS.md
 .idea
 cmake-build*
 dependencies/install-unifdef.sh
