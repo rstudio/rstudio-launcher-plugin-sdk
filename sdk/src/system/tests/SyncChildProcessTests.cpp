@@ -53,6 +53,7 @@ TEST_CASE("Create Processes")
    static const std::string stdOutExpected = "multiple\nlines\nof\noutput\nwith a slash \\";
    static const std::string stdErrExpected = "/bin/sh: 1: fakecmd: not found\n";
    static const std::string stdErrAltExpected = "/bin/sh: fakecmd: command not found\n";
+   static const std::string stdErrLineAltExpected = "/bin/sh: line 1: fakecmd: command not found\n";
 
    SECTION("No redirection, Success")
    {
@@ -99,12 +100,7 @@ TEST_CASE("Create Processes")
       SyncChildProcess child(opts);
       REQUIRE_FALSE(child.run(result));
       CHECK(result.ExitCode == 1);
-      CHECK((!result.StdError.empty() && (result.StdError.substr(21) ==
-         "[rsandbox] ERROR Required option username not specified; LOGGED FROM: bool"
-         " rstudio::core::program_options::{anonymous}::validateOptionsProvided(const"
-         " rstudio_boost::program_options::variables_map&, const"
-         " rstudio_boost::program_options::options_description&, const string&)"
-         " src/cpp/core/ProgramOptions.cpp:46\n")));
+      CHECK(result.StdError.find("[rsandbox] ERROR Required option username not specified") != std::string::npos);
       CHECK(result.StdOut == "");
    }
 
@@ -165,7 +161,9 @@ TEST_CASE("Create Processes")
       CHECK(result.StdError == "");
 
       std::string expected = stdOutExpected;
-      if (result.StdOut.find("command") != std::string::npos)
+      if (result.StdOut.find("line 1: fakecmd") != std::string::npos)
+         expected.append(stdErrLineAltExpected);
+      else if (result.StdOut.find("command") != std::string::npos)
          expected.append(stdErrAltExpected);
       else
          expected.append(stdErrExpected);

@@ -2,6 +2,12 @@ RStudio Launcher Plugin Software Development Kit 1.1.5
 --------------------------------------------------------------------------------------------
 
 ### New
+* Updated the required version of Boost to 1.91.0.
+
+* The minimum supported version of gcc/g++ is now 7.5.
+
+* `dependencies/install-rsandbox.sh` installs a newer `rsandbox` build and now takes `jammy`, `noble`, `rhel8` or `rhel9` (`rhel8` on amd64 only) in place of `centos8` or `debian9`.
+
 * The documentation tooling installers use distribution packages: `dependencies/install-doxygen.sh` installs Doxygen from the distribution instead of building it from source, and `dependencies/install-bookdown.sh` installs Pandoc and R from the distribution, and bookdown from the distribution on apt-based systems when it installs R (otherwise from CRAN). The packaging image is based on Ubuntu 24.04 (Noble).
 
 

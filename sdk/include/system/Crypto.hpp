@@ -30,6 +30,7 @@
 #ifndef LAUNCHER_PLUGINS_SYSTEM_CRYPTO_HPP
 #define LAUNCHER_PLUGINS_SYSTEM_CRYPTO_HPP
 
+#include <cstdint>
 #include <string>
 #include <vector>
 

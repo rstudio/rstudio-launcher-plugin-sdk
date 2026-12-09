@@ -29,7 +29,7 @@ set -e
 INSTALL_DIR=$(pwd)
 
 # Variables
-BOOST_VERSION_NUMBER="1.83.0"
+BOOST_VERSION_NUMBER="1.91.0"
 BOOST_VERSION="boost_$(echo "$BOOST_VERSION_NUMBER" | tr "." "_")"
 BOOST_TAR="$BOOST_VERSION.tar.bz2"
 BOOST_BUILD_DIR="boost-build"

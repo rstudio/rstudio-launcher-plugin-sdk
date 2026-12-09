@@ -54,7 +54,7 @@ container must run `--privileged` and tests need root/sudo.
 
 ```bash
 dependencies/install-dependencies.sh --core      # build tools + Boost (built from source, slow)
-dependencies/install-rsandbox.sh <centos8|debian9>
+dependencies/install-rsandbox.sh <jammy|noble|rhel8|rhel9>
 CMAKE_BUILD_TYPE=Release docker/jenkins/compile.sh    # -> cmake-build-Release/
 tools/run-all-tests.sh cmake-build-Release
 ```
@@ -64,7 +64,8 @@ tools/run-all-tests.sh cmake-build-Release
   not pass it through.
 - Boost is built from source and linked statically; the required version is
   `RLPS_BOOST_REQUESTED_VERSION` in `CMakeLists.txt` and must match `dependencies/install-boost.sh`.
-- `rsandbox` is distributed as an x86_64 binary, so process tests need an amd64 container.
+- `rsandbox` is a prebuilt binary; there is no arm64 build for `rhel8`, so process tests there need
+  an amd64 container.
 - Code is C++11. Vendors build against that; raising the standard is a compatibility change.
 
 ## CI and release

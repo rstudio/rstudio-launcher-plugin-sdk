@@ -44,16 +44,17 @@ elif [[ $CPU_COUNT -eq 0 ]]; then
   CPU_COUNT=1
 fi
 
-IFS=" " read -r -a CMAKE_VER_ARR <<< "$(cmakeVersion)"
-if [[ ( ${#CMAKE_VER_ARR[@]} -eq 0 ) || ( ${CMAKE_VER_ARR[0]} -lt 3 ) || ( ( ${CMAKE_VER_ARR[0]} -eq 3 ) && ( ${CMAKE_VER_ARR[1]} -lt 14 ) ) ]]; then
+if [[ $(haveCommand "yum") -eq 1 ]]; then
+    sudo yum update -y
+    sudo yum install -y wget gcc gcc-c++ make bzip2 tar openssl-devel cmake
+else
+    sudo apt update
+    sudo apt install -y wget gcc g++ make bzip2 libssl-dev cmake
+fi
 
-    if [[ $(haveCommand "yum") -eq 1 ]]; then
-        sudo yum update -y
-        sudo yum install -y wget gcc gcc-c++ make bzip2 openssl-devel
-    else
-        sudo apt update
-        sudo apt install -y wget gcc g++ make bzip2 libssl-dev
-    fi
+# Build CMake from source only when the distribution's package is too old.
+IFS=" " read -r -a CMAKE_VER_ARR <<< "$(cmakeVersion)"
+if [[ ( ${#CMAKE_VER_ARR[@]} -eq 0 ) || ( ${CMAKE_VER_ARR[0]} -lt 3 ) || ( ( ${CMAKE_VER_ARR[0]} -eq 3 ) && ( ${CMAKE_VER_ARR[1]} -lt 15 ) ) ]]; then
 
     CMAKE_VER="3.15.5"
     CMAKE_TAR="cmake-${CMAKE_VER}.tar.gz"
@@ -69,5 +70,5 @@ if [[ ( ${#CMAKE_VER_ARR[@]} -eq 0 ) || ( ${CMAKE_VER_ARR[0]} -lt 3 ) || ( ( ${C
     sudo make install
 
 else
-    echo "CMake version ${CMAKE_VER} is already installed."
+    echo "CMake version ${CMAKE_VER_ARR[0]}.${CMAKE_VER_ARR[1]}.${CMAKE_VER_ARR[2]} is already installed."
 fi

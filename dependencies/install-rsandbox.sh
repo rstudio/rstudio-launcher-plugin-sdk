@@ -33,14 +33,36 @@ cd "$(readlink -f "$(dirname "${BASH_SOURCE[0]}")")"
 # Source common functions.
 . ./base-script.sh
 
-if [[ -z $1 ]]; then
-  echo "Usage: ./install-rsandbox <os name>"
-  echo "Valid os names:"
-  echo "  centos8"
-  echo "  debian9"
+OS_NAME="$1"
+
+# Each supported OS uses the build from the folder with a compatible set of system libraries.
+case "$OS_NAME" in
+  jammy|noble) OS_FOLDER="jammy" ;;
+  rhel8)       OS_FOLDER="rhel8" ;;
+  rhel9)       OS_FOLDER="fedora36" ;;
+  *)
+    echo "Usage: ./install-rsandbox.sh <os name>"
+    echo "Valid os names:"
+    echo "  jammy"
+    echo "  noble"
+    echo "  rhel8"
+    echo "  rhel9"
+    exit 1
+    ;;
+esac
+
+case "$(uname -m)" in
+  x86_64)  ARCH="amd64" ;;
+  aarch64) ARCH="arm64" ;;
+  *)
+    echo "Unsupported architecture: $(uname -m)" >&2
+    exit 1
+    ;;
+esac
+
+if [[ "$OS_NAME" == "rhel8" && "$ARCH" == "arm64" ]]; then
+  echo "There is no arm64 build of rsandbox for rhel8." >&2
   exit 1
-else
-  OS_NAME="$1"
 fi
 
 if [[ $(haveCommand "yum") -eq 1 ]]; then
@@ -52,15 +74,11 @@ else
 fi
 
 DOWNLOAD_DIR="$(makeTmpDir rsandbox-dl)"
-RSP_VERSION="1.3.1073-1"
-if [[ "$OS_NAME" == "debian9" ]]; then
-  TAR_DIR="rsp-monitor-connect--$RSP_VERSION"
-else
-  TAR_DIR="rsp-monitor-connect-$OS_NAME-$RSP_VERSION"
-fi
+RSP_VERSION="2025.04.0-daily-376.pro1"
+TAR_DIR="rsp-monitor-rstudio-pm-$ARCH-$RSP_VERSION"
 
 TAR_FILE="$TAR_DIR.tar.gz"
-wget "https://s3.amazonaws.com://rstudio-ide-build/monitor/$OS_NAME/$TAR_FILE" -O "${DOWNLOAD_DIR}/${TAR_FILE}"
+wget "https://s3.amazonaws.com/rstudio-ide-build/monitor/$OS_FOLDER/$TAR_FILE" -O "${DOWNLOAD_DIR}/${TAR_FILE}"
 
 tar -xzf "${DOWNLOAD_DIR}/${TAR_FILE}" -C "${DOWNLOAD_DIR}/"
 INSTALL_DIR=/opt/tools/rstudio-launcher-plugin-sdk/bin

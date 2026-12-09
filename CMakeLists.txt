@@ -33,7 +33,7 @@ endif()
 
 # include boost
 if (NOT RLPS_BOOST_REQUESTED_VERSION)
-   set(RLPS_BOOST_REQUESTED_VERSION 1.83.0)
+   set(RLPS_BOOST_REQUESTED_VERSION 1.91.0)
 endif()
 set(Boost_NO_BOOST_CMAKE      OFF)
 set(Boost_USE_STATIC_LIBS     ON)
