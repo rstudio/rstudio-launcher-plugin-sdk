@@ -1,6 +1,8 @@
 RStudio Launcher Plugin Software Development Kit 1.1.5
 --------------------------------------------------------------------------------------------
 
+This is a security maintenance release. It makes no changes to the SDK's public API.
+
 ### New
 * Updated the required version of Boost to 1.91.0.
 
